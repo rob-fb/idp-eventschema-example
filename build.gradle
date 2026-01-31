@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+    id 'io.quarkus'
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+}
+
+dependencies {
+    implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    implementation 'io.quarkus:quarkus-rest'
+    implementation 'io.quarkus:quarkus-rest-jackson'
+    implementation 'io.quarkus:quarkus-arc'
+    implementation 'io.quarkus:quarkus-vertx-http'
+
+    // Event schema library
+    implementation 'com.fullbay.idp.eventschema.lib:idp-eventschema-lib:0.0.1'
+
+    // ClassGraph for annotation scanning during schema generation
+    implementation 'io.github.classgraph:classgraph:4.8.174'
+
+    testImplementation 'io.quarkus:quarkus-junit5'
+    testImplementation 'io.rest-assured:rest-assured'
+}
+
+// Schema generation task as per ADR
+// Run manually: ./gradlew generateSchemas
+// Schemas are committed to repo and included as resources
+tasks.register('generateSchemas', JavaExec) {
+    dependsOn classes
+    mainClass = 'org.acme.events.schema.SchemaGeneratorMain'
+    classpath = sourceSets.main.runtimeClasspath
+    args = ['src/main/resources/schemas']
+}
+
+group 'org.acme'
+version '1.0.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+test {
+    systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
+}
+compileJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+compileTestJava {
+    options.encoding = 'UTF-8'
+}

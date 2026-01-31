@@ -1,0 +1,45 @@
+{
+  "$schema" : "https://json-schema.org/draft/2020-12/schema",
+  "$id" : "https://quarkus-app.lb.fb/q/event-schemas/WorkOrderStatusChanged.v1.json",
+  "type" : "object",
+  "properties" : {
+    "payload" : {
+      "$schema" : "https://json-schema.org/draft/2020-12/schema",
+      "$defs" : {
+        "WorkOrderStatus" : {
+          "type" : "string",
+          "enum" : [ "DRAFT", "OPEN", "IN_PROGRESS", "PENDING_PARTS", "COMPLETED", "INVOICED", "CLOSED" ]
+        }
+      },
+      "type" : "object",
+      "properties" : {
+        "newStatus" : {
+          "$ref" : "#/$defs/WorkOrderStatus",
+          "description" : "New status of the work order"
+        },
+        "previousStatus" : {
+          "$ref" : "#/$defs/WorkOrderStatus",
+          "description" : "Previous status of the work order"
+        },
+        "updatedAt" : {
+          "type" : "string",
+          "description" : "ISO 8601 timestamp when the status change occurred",
+          "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+        },
+        "updatedBy" : {
+          "type" : "string",
+          "description" : "User ID who triggered the status change, if applicable"
+        },
+        "workOrderId" : {
+          "type" : "string",
+          "description" : "Unique identifier for the work order"
+        }
+      },
+      "required" : [ "newStatus", "previousStatus", "updatedAt", "workOrderId" ],
+      "description" : "Event published when a work order's status changes",
+      "additionalProperties" : false
+    }
+  },
+  "required" : [ "payload" ],
+  "additionalProperties" : false
+}
